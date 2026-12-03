@@ -37,7 +37,7 @@ Support teams spend a lot of time answering the same questions about pricing, ca
 
 ## Tech stack
 
-- **n8n** – workflow automation (Form Trigger, AI Agent, If, Google Sheets, HTTP Request, Form Ending nodes)
+- **n8n** – workflow automation (Form Trigger, AI Agent, If, Google Sheets, Discord, Form Ending nodes)
 - **Google Gemini** – LLM behind the AI Agent
 - **Google Sheets** – case log for the support team, connected via OAuth 2.0 (Google Cloud project with the Sheets and Drive APIs enabled)
 - **Discord webhook** – instant team notifications
