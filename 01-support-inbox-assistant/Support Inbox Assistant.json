@@ -19,7 +19,10 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Send question."
+        }
       },
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.7,
@@ -401,6 +404,67 @@
           "name": "Google Sheets account 2"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Here's your answer",
+        "completionMessage": "={{ $('AI Agent').item.json.output.answer }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1248,
+        80
+      ],
+      "id": "199c5168-ef6a-41d4-b579-db5ecc561b42",
+      "name": "Show Answer",
+      "webhookId": "31ee1f8e-c6dd-4cdc-a45e-705e973a5bdb"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Thanks for reaching out!",
+        "completionMessage": "=Hi {{ $('On form submission').item.json.Name }}, our support team will reply to {{ $('On form submission').item.json.Email }} within one business day.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "23bba60b-b465-4b50-a147-9d7d67a33c45",
+      "name": "Follow-up Message",
+      "webhookId": "9821acb7-c87c-45ce-bc2d-c3837413e5ca"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🆘 **New support case needs a human**\n\n**Name:** {{ $('On form submission').item.json.Name }}\n**Email:** {{ $('On form submission').item.json.Email }}\n**Question:** {{ $('On form submission').item.json.Question }}\n\n**Category:** {{ $('AI Agent').item.json.output.category }}\n**Confidence:** {{ $('AI Agent').item.json.output.confidence }}\n**AI draft:** {{ $('AI Agent').item.json.output.answer }}",
+        "options": {},
+        "embeds": {
+          "values": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "04bbc002-b6d5-4799-b5b9-2b73ccc33498",
+      "name": "Alert team (Discord)",
+      "webhookId": "602aeb98-1139-4547-bb17-7f4d25c97521",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "w4QPoTdIhSs8MGZJ",
+          "name": "Discord Webhook account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -466,6 +530,39 @@
           }
         ]
       ]
+    },
+    "Log - auto answered": {
+      "main": [
+        [
+          {
+            "node": "Show Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log - needs human": {
+      "main": [
+        [
+          {
+            "node": "Alert team (Discord)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert team (Discord)": {
+      "main": [
+        [
+          {
+            "node": "Follow-up Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -474,7 +571,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "fc88cbf3-d032-4fbc-8fa7-adce32f53d89",
+  "versionId": "c64a2d67-9658-4552-b5cb-6cdbcd07a28c",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1d7dcaf370b692cf869cafde7f5aa396a384ef9da6aa7062197dfb8190a20b24"
