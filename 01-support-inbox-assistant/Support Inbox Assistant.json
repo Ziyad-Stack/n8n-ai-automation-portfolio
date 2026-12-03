@@ -7,14 +7,14 @@
         "formFields": {
           "values": [
             {
-              "fieldLabel": "What is your name?"
+              "fieldLabel": "Name"
             },
             {
-              "fieldLabel": "What is your email address?",
+              "fieldLabel": "Email",
               "fieldType": "email"
             },
             {
-              "fieldLabel": "What is your Question?",
+              "fieldLabel": "Question",
               "fieldType": "textarea"
             }
           ]
@@ -51,7 +51,6 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.1-flash-lite",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
@@ -144,7 +143,7 @@
             "Answer": "={{ $('AI Agent').item.json.output.answer }}",
             "Category": "={{ $('AI Agent').item.json.output.category }}",
             "Confidence": "={{ $('AI Agent').item.json.output.confidence }}",
-            "Status": " Needs Human Intervention",
+            "Status": "Needs Human Intervention",
             "Needs Human": "={{ $('AI Agent').item.json.output.needs_human }}"
           },
           "matchingColumns": [],
@@ -475,7 +474,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "2b862a59-eb96-405b-ac94-ebc55d4721e8",
+  "versionId": "fc88cbf3-d032-4fbc-8fa7-adce32f53d89",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1d7dcaf370b692cf869cafde7f5aa396a384ef9da6aa7062197dfb8190a20b24"
