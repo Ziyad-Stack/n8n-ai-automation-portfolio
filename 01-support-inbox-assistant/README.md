@@ -59,13 +59,6 @@ Support teams spend a lot of time answering the same questions about pricing, ca
 
 No API keys or credentials are included in this repository.
 
-## What I learned
-
-- Building an AI agent with structured output and conditional routing in n8n
-- Setting up Google OAuth for a self-hosted n8n instance
-- Mapping data between nodes with expressions (e.g. `$('AI Agent').item.json.output.answer`)
-- Debugging real issues: mismatched form field names, outdated column schemas after changing sheet headers, and API rate limits on the Gemini free tier
-- Keeping secrets out of Git (GitHub push protection, `.gitignore`)
 
 ## Next steps
 
