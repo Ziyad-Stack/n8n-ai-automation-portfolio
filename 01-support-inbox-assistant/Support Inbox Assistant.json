@@ -1,0 +1,486 @@
+{
+  "name": "Support Inbox Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact Support",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What is your name?"
+            },
+            {
+              "fieldLabel": "What is your email address?",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "What is your Question?",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7c8c2286-41d3-4156-8ee9-df727c776335",
+      "name": "On form submission",
+      "webhookId": "a6855563-53f5-4bbb-8ba3-1d16d28e5d00"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Customer name: {{ $json.Name }}\nCustomer question: {{ $json.Question }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the support assistant of TaskFlow, a project management app.\nAnswer ONLY using the FAQ below. If the FAQ does not contain the answer,\ndo not guess: set needs_human to true.\nBe friendly and concise. Reply in the customer's language.\n\nFAQ:\n- Pricing: Free plan (3 projects), Pro plan 12 EUR/user/month, Team plan 25 EUR/user/month.\n- Cancellation: Cancel anytime in Settings > Billing. Access continues until the end of the billing period.\n- Refunds: Full refund within 14 days of the first payment. After that, no refunds.\n- Password reset: Click \"Forgot password\" on the login page. The link is valid for 1 hour.\n- Data export: Settings > Export, as CSV or JSON. Available on all plans.\n- Integrations: Google Workspace, Slack, Notion. Zapier and n8n via API (Pro and Team only).\n- Support hours: Monday to Friday, 9:00 to 17:00 CET."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ebb184c5-9383-46c7-808a-e41c303c879e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "b282ba50-f53d-435e-87cd-9479c16b383c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "d3LjcNawig1hufQz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"answer\": \"You can cancel anytime under Settings > Billing.\",\n  \"category\": \"billing\",\n  \"confidence\": \"high\",\n  \"needs_human\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        208
+      ],
+      "id": "2b717f82-01c0-4454-8020-7abd3f5ac512",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "482a4818-6f91-421e-90fe-7f1568428154",
+              "leftValue": "={{ $json.output.needs_human }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        576,
+        0
+      ],
+      "id": "646a92a4-9c39-47ee-b6df-972235c76f3f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0",
+          "mode": "list",
+          "cachedResultName": "Support Inbox",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Name": "={{ $ ('On form submission').item.json.Name }}",
+            "Email": "={{ $ ('On form submission').item.json.Email }}",
+            "Question": "={{ $('On form submission').item.json.Question }}",
+            "Answer": "={{ $('AI Agent').item.json.output.answer }}",
+            "Category": "={{ $('AI Agent').item.json.output.category }}",
+            "Confidence": "={{ $('AI Agent').item.json.output.confidence }}",
+            "Status": " Needs Human Intervention",
+            "Needs Human": "={{ $('AI Agent').item.json.output.needs_human }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Confidence",
+              "displayName": "Confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Needs Human",
+              "displayName": "Needs Human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        -96
+      ],
+      "id": "7910e3c7-a60c-41d0-b0e7-906b43705e94",
+      "name": "Log - needs human",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BSuhQppoDGxgKiGW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0",
+          "mode": "list",
+          "cachedResultName": "Support Inbox",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vuONT1MLCxAL5PhB5Q5njV5iQ3fYzCTb9DEJ3jcH1n0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Name": "={{ $ ('On form submission').item.json.Name }}",
+            "Email": "={{ $ ('On form submission').item.json.Email }}",
+            "Question": "={{ $('On form submission').item.json.Question }}",
+            "Answer": "={{ $('AI Agent').item.json.output.answer }}",
+            "Category": "={{ $('AI Agent').item.json.output.category }}",
+            "Confidence": "={{ $('AI Agent').item.json.output.confidence }}",
+            "Status": "Auto-answered",
+            "Needs Human": "={{ $('AI Agent').item.json.output.needs_human }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Confidence",
+              "displayName": "Confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Needs Human",
+              "displayName": "Needs Human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        80
+      ],
+      "id": "ebc16fc5-c5f5-4d5b-b0ea-d518b0db8847",
+      "name": "Log - auto answered",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BSuhQppoDGxgKiGW",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Log - needs human",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log - auto answered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "2b862a59-eb96-405b-ac94-ebc55d4721e8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d7dcaf370b692cf869cafde7f5aa396a384ef9da6aa7062197dfb8190a20b24"
+  },
+  "nodeGroups": [],
+  "id": "zTq8Dg0viWtJYVUg",
+  "tags": []
+}
